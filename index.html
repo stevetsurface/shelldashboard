@@ -8,48 +8,58 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, large, plain; a trading desk printout for an older reader
-   IDEA: a big-number station board for one stock
-   PICTURE: the live quote and the main chart fill the first screen
+   IDEA: the quote screen of a modern stock app, made bigger
+   PICTURE: name, one big price, the chart with its period buttons right under it
    COLOUR and TYPE: white and near-black, one signal yellow; Archivo
-   LAYOUT: one column on phones, chart + side panel on tablets */
+   LAYOUT: one column on phones, chart + side panel on tablets
+   REFERENCES: Investing.com, Wealthsimple, Lightyear, TradingView quote screens (Appllama, Mobbin) */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--muted:light-dark(#555555,#b5b5b5);--line:light-dark(#dddddd,#333333);--card:light-dark(#f6f6f4,#1b1b1b);--acc:#ffd400;--up:light-dark(#0a7a32,#3ccf6e);--down:light-dark(#c4141c,#ff5a5f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-header{border-top:10px solid var(--acc);padding:18px max(4vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-weight:800}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;border-top:10px solid var(--acc)}
+.wrap{padding:0 max(4vw,14px);max-width:1240px;margin:0 auto}
+header{padding-top:18px;padding-bottom:4px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
 h2{font-size:24px;margin:0 0 10px;font-weight:800}
-.sub{color:var(--muted);font-size:17px;margin:4px 0 0}
-.wrap{padding:8px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
+.sub{color:var(--muted);font-size:18px;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--ink);font-weight:700;font-size:17px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--muted)}
+.dot.open{background:var(--up)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:140px}
 button{font:inherit;font-size:19px;font-weight:700;min-height:52px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-button:focus-visible,input:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+main{padding-bottom:30px}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-top:16px}
-.quote{min-height:150px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
 @media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
-.chart{height:min(62vh,560px);min-height:380px}
-.news{height:620px}
-.status{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:18px}
-.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:var(--muted)}
-.dot.open{background:var(--up)}
-label{display:block;font-weight:700;margin:10px 0 4px}
+.hero{padding:8px}
+.overview{height:min(70vh,560px);min-height:440px}
+.hours{font-size:17px;color:var(--muted);margin:8px 8px 4px}
+label{display:block;font-weight:700;margin:12px 0 4px}
 input{font:inherit;font-size:20px;width:100%;min-height:52px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .levels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.big{font-size:clamp(26px,5vw,34px);font-weight:800;white-space:nowrap}
-.lv{border-radius:12px;padding:10px 12px;border:2px solid var(--line)}
+.lv{border-radius:12px;padding:10px 12px;border:3px solid var(--line);background:var(--bg)}
 .lv.sell{border-color:var(--up)}.lv.buy{border-color:var(--down)}
-.note{color:var(--muted);font-size:16px}
-footer{color:var(--muted);font-size:15px;padding:0 max(4vw,14px) 30px;max-width:1240px;margin:0 auto}
+.lv span{display:block;font-weight:700}
+.big{font-size:clamp(26px,5vw,34px);font-weight:800;white-space:nowrap}
+.note{color:var(--muted);font-size:16px;margin:10px 0 0}
+details>summary{cursor:pointer;font-size:24px;font-weight:800;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"Show";font-size:18px;border:2px solid var(--ink);border-radius:12px;padding:6px 16px}
+details[open]>summary::after{content:"Hide"}
+.candles{height:min(70vh,580px);min-height:420px;margin-top:10px}
+.news{height:640px}
+footer{color:var(--muted);font-size:15px;padding-bottom:30px}
 a{color:inherit}
 </style>
 </head>
 <body>
-<header>
+<header class="wrap">
   <div>
-    <h1>Shell plc, today</h1>
-    <p class="sub" id="exlabel">New York (NYSE: SHEL), price in US dollars</p>
+    <h1>Shell plc</h1>
+    <p class="sub"><span id="exlabel">New York (NYSE: SHEL), in US dollars</span> <span class="pill" id="mkt"><span class="dot"></span><span>Checking…</span></span></p>
   </div>
   <div class="seg" role="group" aria-label="Exchange">
     <button id="ex-us" aria-pressed="true">New York $</button>
@@ -58,68 +68,54 @@ a{color:inherit}
 </header>
 
 <main class="wrap">
-  <div class="card status" id="status" aria-live="polite"></div>
-
-  <div class="card quote"><div id="quote"></div></div>
-
   <div class="grid">
-    <section class="card">
-      <h2>Price chart</h2>
-      <div class="seg" role="group" aria-label="Chart period" id="ranges"></div>
-      <div class="chart" id="chart" style="margin-top:12px"></div>
+    <section class="card hero" aria-label="Price and chart">
+      <div class="overview" id="overview"></div>
+      <p class="hours" id="hours"></p>
     </section>
 
-    <section class="card">
-      <h2>My price levels</h2>
-      <p class="note">Write down the prices you are watching. They stay on this phone or tablet only.</p>
+    <section class="card" aria-labelledby="lvh">
+      <h2 id="lvh">My price levels</h2>
       <div class="levels">
-        <div class="lv sell"><div class="note">Sell at or above</div><div class="big" id="showSell">–</div></div>
-        <div class="lv buy"><div class="note">Buy at or below</div><div class="big" id="showBuy">–</div></div>
+        <div class="lv sell"><span>Sell near</span><div class="big" id="showSell">–</div></div>
+        <div class="lv buy"><span>Buy near</span><div class="big" id="showBuy">–</div></div>
       </div>
-      <label for="sell">Sell level</label>
-      <input id="sell" inputmode="decimal" autocomplete="off" placeholder="e.g. 72.50">
-      <label for="buy">Buy level</label>
-      <input id="buy" inputmode="decimal" autocomplete="off" placeholder="e.g. 68.00">
-      <label for="memo">Note</label>
-      <input id="memo" autocomplete="off" placeholder="e.g. results on Thursday">
-      <p class="note">Levels are saved separately for New York and London, because the prices are in different money.</p>
+      <label for="sell">Sell near</label>
+      <input id="sell" inputmode="decimal" autocomplete="off">
+      <label for="buy">Buy near</label>
+      <input id="buy" inputmode="decimal" autocomplete="off">
+      <label for="memo">Note to self</label>
+      <input id="memo" autocomplete="off">
+      <p class="note">Saved on this device only, separately for New York and London. They're reminders, not alerts.</p>
     </section>
   </div>
 
-  <section class="card">
-    <h2>Shell news</h2>
+  <details class="card" id="candleBox">
+    <summary>Candle chart</summary>
+    <div class="candles" id="candles"></div>
+  </details>
+
+  <section class="card" aria-labelledby="newsh">
+    <h2 id="newsh">Shell news</h2>
     <div class="news" id="news"></div>
   </section>
 </main>
 
-<footer>
-  <p>Prices, charts and news come from TradingView's free widgets. TradingView says stock prices in its widgets are delayed (usually about 15 minutes), so check your broker before you trade. London prices are in pence (p). Market hours shown above ignore public holidays.</p>
+<footer class="wrap">
+  <p>Prices, charts and news come from TradingView's free widgets. TradingView says stock prices in its widgets are delayed (usually about 15 minutes), so check your broker before you trade. London prices are in pence (p). Market hours ignore public holidays. This page gives no buy or sell advice.</p>
 </footer>
 
 <script>
 {
 const EX = {
-  us: {sym:"NYSE:SHEL", label:"New York (NYSE: SHEL), price in US dollars"},
-  uk: {sym:"LSE:SHEL", label:"London (LSE: SHEL), price in pence"}
+  us: {sym:"NYSE:SHEL", label:"New York (NYSE: SHEL), in US dollars", unit:v=>"$"+v},
+  uk: {sym:"LSE:SHEL", label:"London (LSE: SHEL), in pence", unit:v=>v+"p"}
 };
-const RANGES = [
-  {id:"1D", name:"Today", interval:"5"},
-  {id:"5D", name:"5 days", interval:"30"},
-  {id:"1M", name:"1 month", interval:"60"},
-  {id:"12M", name:"1 year", interval:"D"},
-  {id:"60M", name:"5 years", interval:"W"}
-];
-const store = {
-  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
-  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-};
-let ex = store.get("shell.ex") === "uk" ? "uk" : "us";
-let range = RANGES.some(r=>r.id===store.get("shell.range")) ? store.get("shell.range") : "1D";
-const dark = () => {
-  const t = document.documentElement.dataset.theme;
-  if (t) return t === "dark";
-  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
-};
+const NEWS_SYM = "LSE:SHEL"; /* TradingView's London page carries the fresher Shell news feed */
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let ex = store.get("shell.ex")==="uk" ? "uk" : "us";
+const dark = () => {const t=document.documentElement.dataset.theme; if(t) return t==="dark"; return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);};
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Etc/UTC";
 
 function widget(hostId, file, cfg){
   const host = document.getElementById(hostId);
@@ -132,77 +128,87 @@ function widget(hostId, file, cfg){
   inner.style.height = "100%"; inner.style.width = "100%";
   box.appendChild(inner);
   const s = document.createElement("script");
-  s.type = "text/javascript"; s.async = true;
   s.src = "https://s3.tradingview.com/external-embedding/" + file;
+  s.async = true;
   s.text = JSON.stringify(cfg);
   box.appendChild(s);
   host.appendChild(box);
 }
 
-function drawQuote(){
-  widget("quote","embed-widget-symbol-info.js",{symbol:EX[ex].sym,width:"100%",locale:"en",colorTheme:dark()?"dark":"light",isTransparent:true});
+function drawOverview(){
+  widget("overview","embed-widget-symbol-overview.js",{
+    symbols:[["Shell", EX[ex].sym+"|1D"]],
+    chartOnly:false, width:"100%", height:"100%", autosize:true, locale:"en",
+    colorTheme: dark()?"dark":"light", isTransparent:true,
+    showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false, hideSymbolLogo:false,
+    scalePosition:"right", scaleMode:"Normal", fontSize:"16", noTimeScale:false,
+    valuesTracking:"1", changeMode:"price-and-percent", chartType:"area", lineWidth:3, lineType:0,
+    dateRanges:["1d|5","5d|30","1m|60","12m|1D","60m|1W"]
+  });
 }
-function drawChart(){
-  const r = RANGES.find(x=>x.id===range);
-  widget("chart","embed-widget-advanced-chart.js",{autosize:true,symbol:EX[ex].sym,interval:r.interval,range:r.id,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"Etc/UTC",theme:dark()?"dark":"light",style:"1",locale:"en",allow_symbol_change:false,hide_side_toolbar:true,calendar:false,support_host:"https://www.tradingview.com"});
+function drawCandles(){
+  if(!document.getElementById("candleBox").open) return;
+  widget("candles","embed-widget-advanced-chart.js",{
+    autosize:true, symbol:EX[ex].sym, interval:"5", range:"1D", timezone:tz,
+    theme: dark()?"dark":"light", style:"1", locale:"en", allow_symbol_change:false,
+    hide_side_toolbar:true, calendar:false, support_host:"https://www.tradingview.com"
+  });
 }
 function drawNews(){
-  widget("news","embed-widget-timeline.js",{feedMode:"symbol",symbol:EX[ex].sym,colorTheme:dark()?"dark":"light",isTransparent:true,displayMode:"regular",width:"100%",height:"100%",locale:"en"});
-}
-function drawRanges(){
-  document.getElementById("ranges").innerHTML = RANGES.map(r =>
-    `<button data-r="${r.id}" aria-pressed="${r.id===range}">${r.name}</button>`).join("");
+  widget("news","embed-widget-timeline.js",{
+    feedMode:"symbol", symbol:NEWS_SYM, colorTheme: dark()?"dark":"light", isTransparent:true,
+    displayMode:"regular", width:"100%", height:"100%", locale:"en"
+  });
 }
 function drawLevels(){
-  const unit = ex === "us" ? "$" : "";
-  const suf = ex === "us" ? "" : "p";
-  const f = v => v ? unit + v + suf : "–";
-  document.getElementById("showSell").textContent = f(store.get(`shell.${ex}.sell`));
-  document.getElementById("showBuy").textContent = f(store.get(`shell.${ex}.buy`));
+  ["sell","buy"].forEach(k=>{
+    const v = store.get(`shell.${ex}.${k}`);
+    document.getElementById(k==="sell"?"showSell":"showBuy").textContent = v ? EX[ex].unit(v) : "–";
+  });
 }
-
-function marketState(tz, openH, openM, closeH, closeM){
-  const parts = new Intl.DateTimeFormat("en-GB",{timeZone:tz,weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
-  const g = t => parts.find(p=>p.type===t)?.value;
-  const day = g("weekday"); const mins = (+g("hour")%24)*60 + +g("minute");
-  const weekday = !["Sat","Sun"].includes(day);
-  return weekday && mins >= openH*60+openM && mins < closeH*60+closeM;
+function nowIn(zone){
+  const p = {};
+  new Intl.DateTimeFormat("en-US",{timeZone:zone,weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+  return {day:p.weekday, mins:(+p.hour)*60+(+p.minute)};
+}
+const MKT = {
+  us:{zone:"America/New_York", open:570, close:960, name:"New York"},
+  uk:{zone:"Europe/London", open:480, close:990, name:"London"}
+};
+function localTime(zone, mins){
+  /* turn an exchange-local time today into the viewer's clock */
+  const n = nowIn(zone);
+  return new Date(Date.now() + (mins - n.mins) * 60000).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
 }
 function drawStatus(){
-  const ny = marketState("America/New_York",9,30,16,0);
-  const ln = marketState("Europe/London",8,0,16,30);
-  const now = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
-  document.getElementById("status").innerHTML =
-    `<span><span class="dot ${ny?"open":""}"></span>New York ${ny?"open":"closed"}</span>` +
-    `<span><span class="dot ${ln?"open":""}"></span>London ${ln?"open":"closed"}</span>` +
-    `<span class="note">Your time ${now}</span>`;
+  const m = MKT[ex], n = nowIn(m.zone);
+  const open = !["Sat","Sun"].includes(n.day) && n.mins>=m.open && n.mins<m.close;
+  const pill = document.getElementById("mkt");
+  pill.querySelector(".dot").className = "dot" + (open?" open":"");
+  pill.querySelector("span:last-child").textContent = open ? "Market open" : "Market closed";
+  document.getElementById("hours").textContent =
+    `${m.name} trades ${localTime(m.zone,m.open)} to ${localTime(m.zone,m.close)} your time, weekdays.`;
 }
-
 function setEx(next){
   ex = next; store.set("shell.ex", ex);
   document.getElementById("ex-us").setAttribute("aria-pressed", ex==="us");
   document.getElementById("ex-uk").setAttribute("aria-pressed", ex==="uk");
   document.getElementById("exlabel").textContent = EX[ex].label;
-  ["sell","buy","memo"].forEach(k => { document.getElementById(k).value = store.get(`shell.${ex}.${k}`) || ""; });
-  drawQuote(); drawChart(); drawNews(); drawLevels();
+  ["sell","buy","memo"].forEach(k=>{ document.getElementById(k).value = store.get(`shell.${ex}.${k}`) || ""; });
+  drawOverview(); drawCandles(); drawLevels(); drawStatus();
 }
-
-document.getElementById("ex-us").addEventListener("click", () => setEx("us"));
-document.getElementById("ex-uk").addEventListener("click", () => setEx("uk"));
-document.getElementById("ranges").addEventListener("click", e => {
-  const b = e.target.closest("button[data-r]"); if (!b) return;
-  range = b.dataset.r; store.set("shell.range", range); drawRanges(); drawChart();
-});
-["sell","buy","memo"].forEach(k => {
-  document.getElementById(k).addEventListener("input", e => {
-    let v = e.target.value.trim();
-    if (k !== "memo") v = v.replace(",", ".").replace(/[^0-9.]/g, "");
+document.getElementById("ex-us").addEventListener("click",()=>setEx("us"));
+document.getElementById("ex-uk").addEventListener("click",()=>setEx("uk"));
+document.getElementById("candleBox").addEventListener("toggle",drawCandles);
+["sell","buy","memo"].forEach(k=>{
+  document.getElementById(k).addEventListener("input",e=>{
+    let v = e.target.value;
+    if(k!=="memo"){ v = v.replace(/[^0-9.]/g,""); if(v!==e.target.value) e.target.value = v; }
     store.set(`shell.${ex}.${k}`, v); drawLevels();
   });
 });
 setInterval(drawStatus, 30000);
-
-drawStatus(); drawRanges(); setEx(ex);
+drawNews(); setEx(ex);
 }
 </script>
 </body>
