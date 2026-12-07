@@ -1,6 +1,6 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>data test</title></head><body style="font:14px monospace;white-space:pre-wrap" id="o">
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>data test 2</title></head><body style="font:14px monospace;white-space:pre-wrap"><div id="o"></div>
 <script>
 const o=document.getElementById("o");
-const urls=["https://stooq.com/q/d/l/?s=shell.nl&i=d","https://stooq.com/q/d/l/?s=shel.uk&i=d","https://query1.finance.yahoo.com/v8/finance/chart/SHELL.AS?range=1mo&interval=1d","https://query2.finance.yahoo.com/v8/finance/chart/SHELL.AS?range=1mo&interval=1d","https://scanner.tradingview.com/symbol?symbol=EURONEXT%3ASHELL&fields=high,low,close,open,Pivot.M.Classic.S1,Pivot.M.Classic.R1&no_404=true","https://scanner.tradingview.com/netherlands/scan"];
-urls.forEach(async u=>{try{const r=await fetch(u,u.endsWith("/scan")?{method:"POST",body:JSON.stringify({symbols:{tickers:["EURONEXT:SHELL"]},columns:["close","high","low","open","Pivot.M.Classic.S1","Pivot.M.Classic.R1"]})}:{});const t=await r.text();o.textContent+="\nOK "+r.status+" "+u+"\n"+t.slice(0,400)+"\n";}catch(e){o.textContent+="\nFAIL "+u+" "+e+"\n";}});
+const f=["high[1]","low[1]","close[1]","high|1D","Pivot.M.Classic.S1|1D","Pivot.M.Classic.R1|1D","Pivot.M.Classic.Middle|1D","Pivot.D.Classic.S1","ATR","ATR|1D","Recommend.All","Recommend.All|1D","currency","description","update_mode","prev_close_price","change","close|5","volume"];
+f.forEach(async x=>{try{const r=await fetch("https://scanner.tradingview.com/symbol?symbol=EURONEXT%3ASHELL&fields="+encodeURIComponent(x)+"&no_404=true");o.textContent+=x+" => "+r.status+" "+(await r.text()).slice(0,200)+"\n";}catch(e){o.textContent+=x+" FAIL "+e+"\n";}});
 </script></body></html>
