@@ -50,7 +50,9 @@ details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"Show";font-size:18px;border:2px solid var(--ink);border-radius:12px;padding:6px 16px}
 details[open]>summary::after{content:"Hide"}
 .candles{height:min(70vh,580px);min-height:420px;margin-top:10px}
-.news{height:640px}
+.newslinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.nl{display:flex;align-items:center;justify-content:center;min-height:60px;border:2px solid var(--ink);border-radius:12px;font-size:20px;font-weight:700;text-decoration:none;background:var(--bg)}
+.nl::after{content:" \2197";margin-left:6px}
 footer{color:var(--muted);font-size:15px;padding-bottom:30px}
 a{color:inherit}
 </style>
@@ -97,12 +99,17 @@ a{color:inherit}
 
   <section class="card" aria-labelledby="newsh">
     <h2 id="newsh">Shell news</h2>
-    <div class="news" id="news"></div>
+    <p class="note" style="margin:0 0 12px">Each button opens the latest Shell headlines in a new tab.</p>
+    <div class="newslinks">
+      <a class="nl" href="https://news.google.com/search?q=%22Shell%20plc%22&amp;hl=en" target="_blank" rel="noopener">Google News</a>
+      <a class="nl" href="https://www.tradingview.com/symbols/LSE-SHEL/news/" target="_blank" rel="noopener">TradingView news</a>
+      <a class="nl" href="https://www.shell.com/news-and-insights/newsroom.html" target="_blank" rel="noopener">Shell's own newsroom</a>
+    </div>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>Prices, charts and news come from TradingView's free widgets. TradingView says stock prices in its widgets are delayed (usually about 15 minutes), so check your broker before you trade. London prices are in pence (p). Market hours ignore public holidays. This page gives no buy or sell advice.</p>
+  <p>Prices and charts come from TradingView's free widgets. TradingView says stock prices in its widgets are delayed (usually about 15 minutes), so check your broker before you trade. London prices are in pence (p). Market hours ignore public holidays. This page gives no buy or sell advice.</p>
 </footer>
 
 <script>
@@ -111,7 +118,6 @@ const EX = {
   us: {sym:"NYSE:SHEL", label:"New York (NYSE: SHEL), in US dollars", unit:v=>"$"+v},
   uk: {sym:"LSE:SHEL", label:"London (LSE: SHEL), in pence", unit:v=>v+"p"}
 };
-const NEWS_SYM = "LSE:SHEL"; /* TradingView's London page carries the fresher Shell news feed */
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let ex = store.get("shell.ex")==="uk" ? "uk" : "us";
 const dark = () => {const t=document.documentElement.dataset.theme; if(t) return t==="dark"; return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);};
@@ -149,15 +155,9 @@ function drawOverview(){
 function drawCandles(){
   if(!document.getElementById("candleBox").open) return;
   widget("candles","embed-widget-advanced-chart.js",{
-    autosize:true, symbol:EX[ex].sym, interval:"5", range:"1D", timezone:tz,
+    autosize:true, symbol:EX[ex].sym, interval:"5", timezone:tz,
     theme: dark()?"dark":"light", style:"1", locale:"en", allow_symbol_change:false,
     hide_side_toolbar:true, calendar:false, support_host:"https://www.tradingview.com"
-  });
-}
-function drawNews(){
-  widget("news","embed-widget-timeline.js",{
-    feedMode:"symbol", symbol:NEWS_SYM, colorTheme: dark()?"dark":"light", isTransparent:true,
-    displayMode:"regular", width:"100%", height:"100%", locale:"en"
   });
 }
 function drawLevels(){
@@ -208,7 +208,7 @@ document.getElementById("candleBox").addEventListener("toggle",drawCandles);
   });
 });
 setInterval(drawStatus, 30000);
-drawNews(); setEx(ex);
+setEx(ex);
 }
 </script>
 </body>
