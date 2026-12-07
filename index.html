@@ -36,6 +36,9 @@ main{padding-bottom:30px}
 @media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 .hero{padding:8px}
 .overview{height:min(70vh,560px);min-height:440px}
+.overview.split{display:flex;flex-direction:column;gap:8px;height:auto}
+.ukq{min-height:170px}
+.ukc{height:min(60vh,460px);min-height:380px}
 .hours{font-size:17px;color:var(--muted);margin:8px 8px 4px}
 label{display:block;font-weight:700;margin:12px 0 4px}
 input{font:inherit;font-size:20px;width:100%;min-height:52px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -142,14 +145,28 @@ function widget(hostId, file, cfg){
 }
 
 function drawOverview(){
-  widget("overview","embed-widget-symbol-overview.js",{
-    symbols:[["Shell", EX[ex].sym+"|1D"]],
-    chartOnly:false, width:"100%", height:"100%", autosize:true, locale:"en",
-    colorTheme: dark()?"dark":"light", isTransparent:true,
-    showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false, hideSymbolLogo:false,
-    scalePosition:"right", scaleMode:"Normal", fontSize:"16", noTimeScale:false,
-    valuesTracking:"1", changeMode:"price-and-percent", chartType:"area", lineWidth:3, lineType:0,
-    dateRanges:["1d|5","5d|30","1m|60","12m|1D","60m|1W"]
+  const host = document.getElementById("overview");
+  if(ex==="us"){
+    host.className = "overview";
+    widget("overview","embed-widget-symbol-overview.js",{
+      symbols:[["Shell", EX[ex].sym+"|1D"]],
+      chartOnly:false, width:"100%", height:"100%", autosize:true, locale:"en",
+      colorTheme: dark()?"dark":"light", isTransparent:true,
+      showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false, hideSymbolLogo:false,
+      scalePosition:"right", scaleMode:"Normal", fontSize:"16", noTimeScale:false,
+      valuesTracking:"1", changeMode:"price-and-percent", chartType:"area", lineWidth:3, lineType:0,
+      dateRanges:["1d|5","5d|30","1m|60","12m|1D","60m|1W"]
+    });
+    return;
+  }
+  /* TradingView's overview widget doesn't carry London prices, so London uses the quote + chart widgets */
+  host.className = "overview split";
+  host.innerHTML = '<div id="ukQuote" class="ukq"></div><div id="ukChart" class="ukc"></div>';
+  widget("ukQuote","embed-widget-symbol-info.js",{symbol:EX.uk.sym, width:"100%", locale:"en", colorTheme: dark()?"dark":"light", isTransparent:true});
+  widget("ukChart","embed-widget-advanced-chart.js",{
+    autosize:true, symbol:EX.uk.sym, interval:"5", timezone:tz, theme: dark()?"dark":"light",
+    style:"3", locale:"en", allow_symbol_change:false, hide_side_toolbar:true, hide_legend:true,
+    calendar:false, support_host:"https://www.tradingview.com"
   });
 }
 function drawCandles(){
