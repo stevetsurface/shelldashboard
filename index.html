@@ -49,6 +49,7 @@ details>summary{cursor:pointer;font-size:24px;font-weight:800;list-style:none;di
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"Show";font-size:18px;border:2px solid var(--ink);border-radius:12px;padding:6px 16px}
 details[open]>summary::after{content:"Hide"}
+.gauge{height:460px}
 .candles{height:min(70vh,580px);min-height:420px;margin-top:10px}
 .newslinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .nl{display:flex;align-items:center;justify-content:center;min-height:60px;border:2px solid var(--ink);border-radius:12px;font-size:20px;font-weight:700;text-decoration:none;background:var(--bg)}
@@ -87,6 +88,14 @@ a{color:inherit}
       <label for="memo">Note to self</label>
       <input id="memo" autocomplete="off">
       <p class="note">In US dollars, saved on this device only. They're reminders, not alerts.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="gh">
+      <h2 id="gh">Indicator gauge</h2>
+      <div class="gauge" id="gauge"></div>
+      <p class="note">TradingView works this out from standard chart indicators (moving averages and oscillators) for the period picked above the gauge. It's mechanical, not advice, and it often changes during the day.</p>
     </section>
   </div>
 
@@ -160,6 +169,12 @@ function drawCandles(){
     hide_side_toolbar:true, calendar:false, support_host:"https://www.tradingview.com"
   });
 }
+function drawGauge(){
+  widget("gauge","embed-widget-technical-analysis.js",{
+    interval:"1D", width:"100%", height:"100%", isTransparent:true, symbol:EX[ex].sym,
+    showIntervalTabs:true, displayMode:"single", locale:"en", colorTheme: dark()?"dark":"light"
+  });
+}
 function drawLevels(){
   ["sell","buy"].forEach(k=>{
     const v = store.get(`shell.${ex}.${k}`);
@@ -191,7 +206,7 @@ function drawStatus(){
 }
 function init(){
   ["sell","buy","memo"].forEach(k=>{ document.getElementById(k).value = store.get(`shell.${ex}.${k}`) || ""; });
-  drawOverview(); drawLevels(); drawStatus();
+  drawOverview(); drawGauge(); drawLevels(); drawStatus();
 }
 document.getElementById("candleBox").addEventListener("toggle",drawCandles);
 ["sell","buy","memo"].forEach(k=>{
