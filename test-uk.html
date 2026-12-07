@@ -2,9 +2,13 @@
 <style>body{font:14px sans-serif;margin:8px}.c{display:inline-block;width:300px;height:190px;border:1px solid #ccc;margin:4px;vertical-align:top}h4{margin:2px}</style></head><body>
 <div id="g"></div>
 <script>
-const syms=["LSE:SHEL","LSIN:SHEL","CBOEUK:SHEL","CBOEUK:SHELL","AQUIS:SHEL","AQUIS:SHELL","TRADEGATE:R6C0","XETR:R6C0","FWB:R6C0","GETTEX:R6C0","SWB:R6C0","EURONEXT:SHELL","BATS:SHEL"];
+const syms=["EURONEXT:SHELL*FX:EURGBP*100","EURONEXT:SHELL*FX_IDC:EURGBP*100","LSIN:SHEL","LSE:SHEL","LSIN:SHEL","CBOEUK:SHEL","CBOEUK:SHELL","AQUIS:SHEL","AQUIS:SHELL","TRADEGATE:R6C0","XETR:R6C0","FWB:R6C0","GETTEX:R6C0","SWB:R6C0","EURONEXT:SHELL","BATS:SHEL"];
 const g=document.getElementById("g");
 syms.forEach(sym=>{const d=document.createElement("div");d.className="c";const h=document.createElement("h4");h.textContent=sym;d.appendChild(h);
 const b=document.createElement("div");b.className="tradingview-widget-container";b.style.height="160px";const i=document.createElement("div");i.className="tradingview-widget-container__widget";b.appendChild(i);
 const s=document.createElement("script");s.src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";s.async=true;s.text=JSON.stringify({symbol:sym,width:"100%",height:"100%",locale:"en",dateRange:"1D",colorTheme:"light",isTransparent:true,autosize:true});b.appendChild(s);d.appendChild(b);g.appendChild(d);});
+</script><div style="height:500px;width:900px;margin-top:10px" id="adv"></div>
+<script>
+const b=document.createElement("div");b.className="tradingview-widget-container";b.style.height="100%";const i=document.createElement("div");i.className="tradingview-widget-container__widget";i.style.height="100%";b.appendChild(i);
+const s=document.createElement("script");s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";s.async=true;s.text=JSON.stringify({autosize:true,symbol:"EURONEXT:SHELL*FX:EURGBP*100",interval:"5",timezone:"Etc/UTC",theme:"light",style:"3",locale:"en",allow_symbol_change:false});b.appendChild(s);document.getElementById("adv").appendChild(b);
 </script></body></html>
