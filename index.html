@@ -36,9 +36,6 @@ main{padding-bottom:30px}
 @media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 .hero{padding:8px}
 .overview{height:min(70vh,560px);min-height:440px}
-.overview.split{display:flex;flex-direction:column;gap:8px;height:auto}
-.ukq{min-height:170px}
-.ukc{height:min(60vh,460px);min-height:380px}
 .hours{font-size:17px;color:var(--muted);margin:8px 8px 4px}
 label{display:block;font-weight:700;margin:12px 0 4px}
 input{font:inherit;font-size:20px;width:100%;min-height:52px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -55,6 +52,7 @@ details[open]>summary::after{content:"Hide"}
 .candles{height:min(70vh,580px);min-height:420px;margin-top:10px}
 .newslinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .nl{display:flex;align-items:center;justify-content:center;min-height:60px;border:2px solid var(--ink);border-radius:12px;font-size:20px;font-weight:700;text-decoration:none;background:var(--bg)}
+.lon{min-width:200px;padding:0 18px}
 .nl::after{content:" \2197";margin-left:6px}
 footer{color:var(--muted);font-size:15px;padding-bottom:30px}
 a{color:inherit}
@@ -66,10 +64,7 @@ a{color:inherit}
     <h1>Shell plc</h1>
     <p class="sub"><span id="exlabel">New York (NYSE: SHEL), in US dollars</span> <span class="pill" id="mkt"><span class="dot"></span><span>Checking…</span></span></p>
   </div>
-  <div class="seg" role="group" aria-label="Exchange">
-    <button id="ex-us" aria-pressed="true">New York $</button>
-    <button id="ex-uk" aria-pressed="false">London p</button>
-  </div>
+  <a class="nl lon" href="https://www.tradingview.com/symbols/LSE-SHEL/" target="_blank" rel="noopener">London price</a>
 </header>
 
 <main class="wrap">
@@ -91,7 +86,7 @@ a{color:inherit}
       <input id="buy" inputmode="decimal" autocomplete="off">
       <label for="memo">Note to self</label>
       <input id="memo" autocomplete="off">
-      <p class="note">Saved on this device only, separately for New York and London. They're reminders, not alerts.</p>
+      <p class="note">In US dollars, saved on this device only. They're reminders, not alerts.</p>
     </section>
   </div>
 
@@ -112,7 +107,7 @@ a{color:inherit}
 </main>
 
 <footer class="wrap">
-  <p>Prices and charts come from TradingView's free widgets. TradingView says stock prices in its widgets are delayed (usually about 15 minutes), so check your broker before you trade. London prices are in pence (p). Market hours ignore public holidays. This page gives no buy or sell advice.</p>
+  <p>Prices and charts come from TradingView's free widgets. TradingView says stock prices in its widgets are delayed (usually about 15 minutes), so check your broker before you trade. The London button opens TradingView's own London (LSE) quote, in pence, because its free widgets don't show London prices. Market hours ignore public holidays. This page gives no buy or sell advice.</p>
 </footer>
 
 <script>
@@ -122,7 +117,7 @@ const EX = {
   uk: {sym:"LSE:SHEL", label:"London (LSE: SHEL), in pence", unit:v=>v+"p"}
 };
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let ex = store.get("shell.ex")==="uk" ? "uk" : "us";
+const ex = "us"; /* TradingView's free widgets no longer carry London (LSE) prices, so the page tracks New York */
 const dark = () => {const t=document.documentElement.dataset.theme; if(t) return t==="dark"; return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);};
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Etc/UTC";
 
@@ -146,27 +141,15 @@ function widget(hostId, file, cfg){
 
 function drawOverview(){
   const host = document.getElementById("overview");
-  if(ex==="us"){
-    host.className = "overview";
-    widget("overview","embed-widget-symbol-overview.js",{
-      symbols:[["Shell", EX[ex].sym+"|1D"]],
-      chartOnly:false, width:"100%", height:"100%", autosize:true, locale:"en",
-      colorTheme: dark()?"dark":"light", isTransparent:true,
-      showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false, hideSymbolLogo:false,
-      scalePosition:"right", scaleMode:"Normal", fontSize:"16", noTimeScale:false,
-      valuesTracking:"1", changeMode:"price-and-percent", chartType:"area", lineWidth:3, lineType:0,
-      dateRanges:["1d|5","5d|30","1m|60","12m|1D","60m|1W"]
-    });
-    return;
-  }
-  /* TradingView's overview widget doesn't carry London prices, so London uses the quote + chart widgets */
-  host.className = "overview split";
-  host.innerHTML = '<div id="ukQuote" class="ukq"></div><div id="ukChart" class="ukc"></div>';
-  widget("ukQuote","embed-widget-symbol-info.js",{symbol:EX.uk.sym, width:"100%", locale:"en", colorTheme: dark()?"dark":"light", isTransparent:true});
-  widget("ukChart","embed-widget-advanced-chart.js",{
-    autosize:true, symbol:EX.uk.sym, interval:"5", timezone:tz, theme: dark()?"dark":"light",
-    style:"3", locale:"en", allow_symbol_change:false, hide_side_toolbar:true, hide_legend:true,
-    calendar:false, support_host:"https://www.tradingview.com"
+  host.className = "overview";
+  widget("overview","embed-widget-symbol-overview.js",{
+    symbols:[["Shell", EX[ex].sym+"|1D"]],
+    chartOnly:false, width:"100%", height:"100%", autosize:true, locale:"en",
+    colorTheme: dark()?"dark":"light", isTransparent:true,
+    showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false, hideSymbolLogo:false,
+    scalePosition:"right", scaleMode:"Normal", fontSize:"16", noTimeScale:false,
+    valuesTracking:"1", changeMode:"price-and-percent", chartType:"area", lineWidth:3, lineType:0,
+    dateRanges:["1d|5","5d|30","1m|60","12m|1D","60m|1W"]
   });
 }
 function drawCandles(){
@@ -206,16 +189,10 @@ function drawStatus(){
   document.getElementById("hours").textContent =
     `${m.name} trades ${localTime(m.zone,m.open)} to ${localTime(m.zone,m.close)} your time, weekdays.`;
 }
-function setEx(next){
-  ex = next; store.set("shell.ex", ex);
-  document.getElementById("ex-us").setAttribute("aria-pressed", ex==="us");
-  document.getElementById("ex-uk").setAttribute("aria-pressed", ex==="uk");
-  document.getElementById("exlabel").textContent = EX[ex].label;
+function init(){
   ["sell","buy","memo"].forEach(k=>{ document.getElementById(k).value = store.get(`shell.${ex}.${k}`) || ""; });
-  drawOverview(); drawCandles(); drawLevels(); drawStatus();
+  drawOverview(); drawLevels(); drawStatus();
 }
-document.getElementById("ex-us").addEventListener("click",()=>setEx("us"));
-document.getElementById("ex-uk").addEventListener("click",()=>setEx("uk"));
 document.getElementById("candleBox").addEventListener("toggle",drawCandles);
 ["sell","buy","memo"].forEach(k=>{
   document.getElementById(k).addEventListener("input",e=>{
@@ -225,7 +202,7 @@ document.getElementById("candleBox").addEventListener("toggle",drawCandles);
   });
 });
 setInterval(drawStatus, 30000);
-setEx(ex);
+init();
 }
 </script>
 </body>
