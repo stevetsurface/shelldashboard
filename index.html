@@ -53,7 +53,13 @@ details[open]>summary::after{content:"Hide"}
 .candles{height:min(70vh,580px);min-height:420px;margin-top:10px}
 .newslinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .nl{display:flex;align-items:center;justify-content:center;min-height:60px;border:2px solid var(--ink);border-radius:12px;font-size:20px;font-weight:700;text-decoration:none;background:var(--bg)}
-.lon{min-width:200px;padding:0 18px}
+.signal{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:3px solid var(--line);background:var(--bg)}
+.signal .now{font-size:18px;color:var(--muted);font-weight:700}
+.signal .word{font-size:clamp(34px,7vw,46px);font-weight:800;line-height:1.1}
+.signal.buy{border-color:var(--down);background:light-dark(#fdecec,#2a1415)}
+.signal.sell{border-color:var(--up);background:light-dark(#e8f6ec,#11261a)}
+.calc{font-size:19px;margin:10px 0 0;font-weight:700}
+.calc b{font-size:22px}
 .nl::after{content:" \2197";margin-left:6px}
 footer{color:var(--muted);font-size:15px;padding-bottom:30px}
 a{color:inherit}
@@ -63,9 +69,8 @@ a{color:inherit}
 <header class="wrap">
   <div>
     <h1>Shell plc</h1>
-    <p class="sub"><span id="exlabel">New York (NYSE: SHEL), in US dollars</span> <span class="pill" id="mkt"><span class="dot"></span><span>Checking…</span></span></p>
+    <p class="sub"><span>Amsterdam (Euronext: SHELL), in euros</span> <span class="pill" id="mkt"><span class="dot"></span><span>Checking…</span></span></p>
   </div>
-  <a class="nl lon" href="https://www.tradingview.com/symbols/LSE-SHEL/" target="_blank" rel="noopener">London price</a>
 </header>
 
 <main class="wrap">
@@ -76,18 +81,17 @@ a{color:inherit}
     </section>
 
     <section class="card" aria-labelledby="lvh">
-      <h2 id="lvh">My price levels</h2>
+      <h2 id="lvh">Today's signal</h2>
+      <div class="signal" id="signal"><div class="now" id="nowPrice">Loading the price…</div><div class="word" id="sigWord">–</div></div>
       <div class="levels">
         <div class="lv sell"><span>Sell near</span><div class="big" id="showSell">–</div></div>
         <div class="lv buy"><span>Buy near</span><div class="big" id="showBuy">–</div></div>
       </div>
-      <label for="sell">Sell near</label>
-      <input id="sell" inputmode="decimal" autocomplete="off">
-      <label for="buy">Buy near</label>
-      <input id="buy" inputmode="decimal" autocomplete="off">
-      <label for="memo">Note to self</label>
-      <input id="memo" autocomplete="off">
-      <p class="note">In US dollars, saved on this device only. They're reminders, not alerts.</p>
+      <p class="note" id="lvWhy">The page sets these each day.</p>
+      <label for="money">Money to use (€)</label>
+      <input id="money" inputmode="decimal" autocomplete="off" placeholder="for example 5000">
+      <p class="calc" id="calc"></p>
+      <p class="note">The money amount is saved on this device only.</p>
     </section>
   </div>
 
@@ -109,29 +113,28 @@ a{color:inherit}
     <p class="note" style="margin:0 0 12px">Each button opens the latest Shell headlines in a new tab.</p>
     <div class="newslinks">
       <a class="nl" href="https://news.google.com/search?q=%22Shell%20plc%22&amp;hl=en" target="_blank" rel="noopener">Google News</a>
-      <a class="nl" href="https://www.tradingview.com/symbols/LSE-SHEL/news/" target="_blank" rel="noopener">TradingView news</a>
+      <a class="nl" href="https://www.tradingview.com/symbols/EURONEXT-SHELL/news/" target="_blank" rel="noopener">TradingView news</a>
       <a class="nl" href="https://www.shell.com/news-and-insights/newsroom.html" target="_blank" rel="noopener">Shell's own newsroom</a>
     </div>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>Prices and charts come from TradingView's free widgets. TradingView says stock prices in its widgets are delayed (usually about 15 minutes), so check your broker before you trade. The London button opens TradingView's own London (LSE) quote, in pence, because its free widgets don't show London prices. Market hours ignore public holidays. This page gives no buy or sell advice.</p>
+  <p>Prices, charts and the gauge come from TradingView's free data for Euronext Amsterdam, delayed about 15 minutes, so check the price in your bank's app before you trade. The buy and sell levels follow a fixed rule: the last closing price, minus or plus half of Shell's usual daily move (its 14-day average true range). They're a mechanical guide, not advice, and they don't know about news. Share amounts leave out your bank's fees. Market hours ignore public holidays.</p>
 </footer>
 
 <script>
 {
-const EX = {
-  us: {sym:"NYSE:SHEL", label:"New York (NYSE: SHEL), in US dollars", unit:v=>"$"+v},
-  uk: {sym:"LSE:SHEL", label:"London (LSE: SHEL), in pence", unit:v=>v+"p"}
-};
+const SYM = "EURONEXT:SHELL";
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const ex = "us"; /* TradingView's free widgets no longer carry London (LSE) prices, so the page tracks New York */
 const dark = () => {const t=document.documentElement.dataset.theme; if(t) return t==="dark"; return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);};
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Etc/UTC";
+const eur = v => "€" + v.toLocaleString("en-GB",{minimumFractionDigits:2, maximumFractionDigits:2});
+const eur0 = v => "€" + Math.round(v).toLocaleString("en-GB");
+const $ = id => document.getElementById(id);
 
 function widget(hostId, file, cfg){
-  const host = document.getElementById(hostId);
+  const host = $(hostId);
   host.textContent = "";
   const box = document.createElement("div");
   box.className = "tradingview-widget-container";
@@ -147,12 +150,9 @@ function widget(hostId, file, cfg){
   box.appendChild(s);
   host.appendChild(box);
 }
-
 function drawOverview(){
-  const host = document.getElementById("overview");
-  host.className = "overview";
   widget("overview","embed-widget-symbol-overview.js",{
-    symbols:[["Shell", EX[ex].sym+"|1D"]],
+    symbols:[["Shell", SYM+"|1D"]],
     chartOnly:false, width:"100%", height:"100%", autosize:true, locale:"en",
     colorTheme: dark()?"dark":"light", isTransparent:true,
     showVolume:false, showMA:false, hideDateRanges:false, hideMarketStatus:false, hideSymbolLogo:false,
@@ -162,61 +162,102 @@ function drawOverview(){
   });
 }
 function drawCandles(){
-  if(!document.getElementById("candleBox").open) return;
+  if(!$("candleBox").open) return;
   widget("candles","embed-widget-advanced-chart.js",{
-    autosize:true, symbol:EX[ex].sym, interval:"5", timezone:tz,
+    autosize:true, symbol:SYM, interval:"5", timezone:tz,
     theme: dark()?"dark":"light", style:"1", locale:"en", allow_symbol_change:false,
     hide_side_toolbar:true, calendar:false, support_host:"https://www.tradingview.com"
   });
 }
 function drawGauge(){
   widget("gauge","embed-widget-technical-analysis.js",{
-    interval:"1D", width:"100%", height:"100%", isTransparent:true, symbol:EX[ex].sym,
+    interval:"1D", width:"100%", height:"100%", isTransparent:true, symbol:SYM,
     showIntervalTabs:true, displayMode:"single", locale:"en", colorTheme: dark()?"dark":"light"
   });
 }
-function drawLevels(){
-  ["sell","buy"].forEach(k=>{
-    const v = store.get(`shell.${ex}.${k}`);
-    document.getElementById(k==="sell"?"showSell":"showBuy").textContent = v ? EX[ex].unit(v) : "–";
-  });
-}
+
 function nowIn(zone){
   const p = {};
   new Intl.DateTimeFormat("en-US",{timeZone:zone,weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
   return {day:p.weekday, mins:(+p.hour)*60+(+p.minute)};
 }
-const MKT = {
-  us:{zone:"America/New_York", open:570, close:960, name:"New York"},
-  uk:{zone:"Europe/London", open:480, close:990, name:"London"}
-};
+const MKT = {zone:"Europe/Amsterdam", open:540, close:1050, name:"Amsterdam"};
 function localTime(zone, mins){
-  /* turn an exchange-local time today into the viewer's clock */
   const n = nowIn(zone);
   return new Date(Date.now() + (mins - n.mins) * 60000).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
 }
+function isOpen(){
+  const n = nowIn(MKT.zone);
+  return !["Sat","Sun"].includes(n.day) && n.mins>=MKT.open && n.mins<MKT.close;
+}
 function drawStatus(){
-  const m = MKT[ex], n = nowIn(m.zone);
-  const open = !["Sat","Sun"].includes(n.day) && n.mins>=m.open && n.mins<m.close;
-  const pill = document.getElementById("mkt");
+  const open = isOpen(), pill = $("mkt");
   pill.querySelector(".dot").className = "dot" + (open?" open":"");
   pill.querySelector("span:last-child").textContent = open ? "Market open" : "Market closed";
-  document.getElementById("hours").textContent =
-    `${m.name} trades ${localTime(m.zone,m.open)} to ${localTime(m.zone,m.close)} your time, weekdays.`;
+  $("hours").textContent = `${MKT.name} trades ${localTime(MKT.zone,MKT.open)} to ${localTime(MKT.zone,MKT.close)} your time, weekdays.`;
 }
+
+/* ---- automatic levels and signal ---- */
+let L = null; /* {price, base, move, buy, sell, open} */
+async function loadLevels(){
+  try{
+    const r = await fetch("https://scanner.tradingview.com/symbol?symbol=" + encodeURIComponent(SYM) + "&fields=close,change,ATR&no_404=true", {cache:"no-store"});
+    const d = await r.json();
+    if(typeof d.close!=="number" || typeof d.ATR!=="number") throw new Error("no data");
+    const open = isOpen();
+    /* while the market is open, levels hang off yesterday's close; once it shuts, off the close just made */
+    const base = open && typeof d.change==="number" ? d.close/(1+d.change/100) : d.close;
+    const move = d.ATR/2;
+    L = {price:d.close, base, move, open,
+         buy: Math.round((base-move)*100)/100, sell: Math.round((base+move)*100)/100};
+  }catch(e){ L = null; }
+  drawLevels();
+}
+function drawLevels(){
+  const sig = $("signal");
+  if(!L){
+    $("nowPrice").textContent = "Couldn't load the price just now.";
+    $("sigWord").textContent = "Try again soon";
+    sig.className = "signal"; $("showBuy").textContent = $("showSell").textContent = "–";
+    $("calc").textContent = ""; return;
+  }
+  $("showBuy").textContent = eur(L.buy);
+  $("showSell").textContent = eur(L.sell);
+  $("nowPrice").textContent = (L.open ? "Price now " : "Last price ") + eur(L.price) + " (about 15 min delayed)";
+  let word = "Wait", cls = "";
+  if(L.price <= L.buy){ word = "In the buy zone"; cls = " buy"; }
+  else if(L.price >= L.sell){ word = "In the sell zone"; cls = " sell"; }
+  else word = "Wait: between the levels";
+  if(!L.open) word = "Market closed";
+  $("sigWord").textContent = word; sig.className = "signal" + (L.open ? cls : "");
+  $("lvWhy").textContent = (L.open ? "Today's levels: " : "Levels for the next session: ") +
+    `${eur(L.base)} close, minus or plus ${eur(L.move)} (half of Shell's usual daily move).`;
+  drawCalc();
+}
+function drawCalc(){
+  const m = parseFloat(store.get("shell.money") || "");
+  if(!L || !(m>0)){ $("calc").textContent = ""; return; }
+  const n = Math.floor(m / L.buy);
+  if(n < 1){ $("calc").textContent = `That's less than one share at ${eur(L.buy)}.`; return; }
+  const cost = n*L.buy, gain = n*(L.sell-L.buy);
+  $("calc").innerHTML = "";
+  const a = document.createElement("div"); a.innerHTML = `Buy <b>${n} shares</b> at ${eur(L.buy)} = ${eur0(cost)}.`;
+  const b = document.createElement("div"); b.textContent = `Selling them at ${eur(L.sell)} would make about ${eur0(gain)} before fees.`;
+  $("calc").append(a, b);
+}
+
 function init(){
-  ["sell","buy","memo"].forEach(k=>{ document.getElementById(k).value = store.get(`shell.${ex}.${k}`) || ""; });
-  drawOverview(); drawGauge(); drawLevels(); drawStatus();
+  $("money").value = store.get("shell.money") || "";
+  drawOverview(); drawGauge(); drawStatus(); loadLevels();
 }
-document.getElementById("candleBox").addEventListener("toggle",drawCandles);
-["sell","buy","memo"].forEach(k=>{
-  document.getElementById(k).addEventListener("input",e=>{
-    let v = e.target.value;
-    if(k!=="memo"){ v = v.replace(/[^0-9.]/g,""); if(v!==e.target.value) e.target.value = v; }
-    store.set(`shell.${ex}.${k}`, v); drawLevels();
-  });
+$("candleBox").addEventListener("toggle",drawCandles);
+$("money").addEventListener("input",e=>{
+  const v = e.target.value.replace(/[^0-9.]/g,"");
+  if(v!==e.target.value) e.target.value = v;
+  store.set("shell.money", v); drawCalc();
 });
 setInterval(drawStatus, 30000);
+setInterval(loadLevels, 60000);
 init();
 }
 </script>
